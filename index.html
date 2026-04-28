@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solartecno | Painel Executivo Comercial</title>
+  <meta name="description" content="Painel executivo comercial da Solartecno com atualização automática via Google Sheets." />
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    :root{
+      --line:rgba(255,255,255,.08); --text:#e8eef8; --muted:#96a7c4; --brand:#ffb400; --brand-2:#ffd56a;
+      --cyan:#26c6da; --green:#22c55e; --yellow:#f59e0b; --red:#ef4444; --shadow:0 24px 64px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:
+      radial-gradient(circle at top right, rgba(255,180,0,.08), transparent 28%),
+      radial-gradient(circle at left center, rgba(38,198,218,.08), transparent 25%),
+      linear-gradient(180deg, #07111f 0%, #0a1526 100%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+    .shell{max-width:1560px;margin:0 auto;padding:24px}
+    .hero{display:grid;grid-template-columns:1.8fr .8fr;gap:18px;margin-bottom:20px}
+    .hero-main,.hero-side,.card,.panel{border:1px solid var(--line);box-shadow:var(--shadow)}
+    .hero-main{border-radius:28px;padding:24px 26px;position:relative;overflow:hidden;
+      background:linear-gradient(135deg, rgba(255,180,0,.11), rgba(19,39,66,.92) 40%, rgba(38,198,218,.12))}
+    .hero-side{border-radius:28px;padding:18px;display:grid;gap:12px;align-content:start;
+      background:linear-gradient(180deg, rgba(15,30,52,.95), rgba(9,18,32,.95))}
+    .brandline{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .brand-badge{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg, var(--brand), var(--brand-2));
+      color:#1d1400;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+    .brandline .title{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f9d98a;font-weight:800}
+    .hero-main h1{margin:0 0 10px;font-size:34px;line-height:1.04}
+    .hero-main p{margin:0;max-width:850px;color:#cfdbef;font-size:15px;line-height:1.55}
+    .quick-label{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#f3cf73}
+    .quick-status{display:flex;align-items:center;gap:10px;background:#0a1527;border:1px solid var(--line);border-radius:16px;padding:14px}
+    .status-dot{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(34,197,94,.16);flex:0 0 auto}
+    .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+    .ctl{background:linear-gradient(180deg, rgba(15,30,52,.92), rgba(11,23,42,.92));border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);min-height:92px}
+    .ctl label{display:block;margin-bottom:9px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#c9d7ec}
+    .ctl input,.ctl select{width:100%;background:#08111f;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 13px;font-size:14px;outline:none}
+    .btn{appearance:none;border:none;cursor:pointer;width:100%;height:100%;min-height:64px;border-radius:16px;font-size:15px;font-weight:800;color:#101010;background:linear-gradient(135deg, var(--brand), var(--brand-2))}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+    .card{border-radius:24px;padding:22px;position:relative;overflow:hidden;background:linear-gradient(180deg, rgba(15,30,52,.95), rgba(11,23,42,.95))}
+    .card::before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:4px;background:linear-gradient(90deg, var(--brand), var(--cyan))}
+    .card .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#f0d48b}
+    .card .value{margin-top:12px;font-size:34px;font-weight:900;line-height:1.02}
+    .card .sub{margin-top:8px;color:var(--muted);font-size:13px}
+    .layout{display:grid;grid-template-columns:1.5fr .9fr;gap:18px;margin-bottom:18px}
+    .panel{border-radius:26px;padding:18px;background:linear-gradient(180deg, rgba(15,30,52,.96), rgba(8,17,31,.96))}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .panel-head h2{margin:0 0 6px;font-size:21px}
+    .panel-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .tagrow{display:flex;flex-wrap:wrap;gap:8px}
+    .tag{padding:8px 11px;border-radius:999px;background:#0b172a;border:1px solid var(--line);color:#d6e0f1;font-size:12px}
+    .tabs{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .tab{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#0b172a;color:#d8e4f7;cursor:pointer;font-size:13px;font-weight:700}
+    .tab.active{background:linear-gradient(135deg, rgba(255,180,0,.18), rgba(38,198,218,.16));border-color:rgba(255,180,0,.34);color:#fff1c4}
+    .tabview{display:none}.tabview.active{display:block}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;max-height:520px;background:#091425}
+    table{width:100%;border-collapse:collapse;min-width:980px}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+    th{position:sticky;top:0;background:#0b172a;color:#cddaf0;text-transform:uppercase;font-size:12px;letter-spacing:.08em;font-weight:800;z-index:1}
+    .name{font-weight:800;color:#fff}.money{font-weight:800;color:#fef3c7}
+    .progress-inline{display:flex;align-items:center;gap:10px;min-width:240px}
+    .progress{width:170px;height:12px;background:#08111f;border:1px solid rgba(255,255,255,.06);border-radius:999px;overflow:hidden;position:relative;flex:0 0 auto}
+    .bar{height:100%;border-radius:999px;width:0%;transition:width .35s ease}.bar.blue{background:linear-gradient(90deg,#1d4ed8,#26c6da)}
+    .bar.green{background:linear-gradient(90deg,#16a34a,#22c55e)}.bar.yellow{background:linear-gradient(90deg,#d97706,#f59e0b)}.bar.red{background:linear-gradient(90deg,#dc2626,#ef4444)}
+    .pct{min-width:56px;font-weight:800;color:#f5f8fe}
+    .rank-list{display:grid;gap:12px}
+    .rank-item{padding:14px;border-radius:18px;background:#0b172a;border:1px solid var(--line)}
+    .rank-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .rank-left{display:flex;align-items:center;gap:10px}
+    .rank-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#171717;background:linear-gradient(135deg,var(--brand),var(--brand-2));flex:0 0 auto}
+    .rank-meta{font-size:12px;color:var(--muted);margin-top:2px}.rank-value{font-weight:900;color:#fff7df;white-space:nowrap}
+    .sidegrid{display:grid;gap:18px}
+    .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mini{border-radius:18px;background:#0b172a;border:1px solid var(--line);padding:14px}
+    .mini .l{color:var(--muted);font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+    .mini .v{margin-top:8px;font-size:24px;font-weight:900}
+    .daily-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+    .daily-tools input{flex:1;min-width:260px;background:#08111f;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 13px;outline:none}
+    .small-btn{border:none;cursor:pointer;background:#0b172a;border:1px solid var(--line);color:#dce7fa;border-radius:12px;padding:12px 14px;font-weight:700}
+    .empty{border:1px dashed rgba(255,255,255,.12);border-radius:18px;padding:28px;text-align:center;color:var(--muted);background:#091425}
+    .footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap;color:#8ea1c0;font-size:12px}
+    .accent{color:#f9d98a;font-weight:800}
+    @media (max-width:1260px){.hero,.layout{grid-template-columns:1fr}.toolbar,.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:820px){.toolbar,.kpi-grid,.summary-grid{grid-template-columns:1fr}.shell{padding:16px}.hero-main h1{font-size:28px}.card .value{font-size:29px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="brandline">
+          <div class="brand-badge">S</div>
+          <div>
+            <div class="title">Solartecno Energia</div>
+            <div style="font-size:13px;color:#c7d4ea;">Painel de diretoria • gestão à vista • acompanhamento comercial</div>
+          </div>
+        </div>
+        <h1>Painel Executivo Comercial<br>online e atualizado automaticamente</h1>
+        <p>Dashboard web com leitura direta do Google Sheets público, acompanhamento de quinzena e mês por consultor, visão consolidada do time, rankings, barras de progresso e monitoramento da aba de previsão diária.</p>
+      </div>
+
+      <div class="hero-side">
+        <div class="quick-label">Status de sincronização</div>
+        <div class="quick-status">
+          <div class="status-dot" id="statusDot"></div>
+          <div>
+            <div style="font-weight:800;" id="statusText">Conectando...</div>
+            <div style="color:var(--muted);font-size:13px;" id="updatedText">Última atualização: --</div>
+          </div>
+        </div>
+        <div class="quick-status">
+          <div style="font-weight:800;color:#f8e3a3;">Fonte</div>
+          <div style="font-size:13px;word-break:break-all;" id="sheetLinkText"></div>
+        </div>
+        <div class="quick-status">
+          <div style="font-weight:800;color:#7fe7f3;">Próxima leitura</div>
+          <div style="font-size:13px;" id="nextText">--</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="ctl">
+        <label for="sheetId">ID da planilha</label>
+        <input id="sheetId" value="1LAGpCBhILycxVw9Ql45wcNYVQO3iGuDI_HnvM2QVe9I" />
+      </div>
+
+      <div class="ctl">
+        <label for="yearInput">Ano-base</label>
+        <input id="yearInput" type="number" value="2026" min="2024" max="2100" />
+      </div>
+
+      <div class="ctl">
+        <label for="monthSelect">Mês</label>
+        <select id="monthSelect"></select>
+      </div>
+
+      <div class="ctl">
+        <label for="refreshSelect">Atualização automática</label>
+        <select id="refreshSelect">
+          <option value="5000">5 segundos</option>
+          <option value="10000" selected>10 segundos</option>
+          <option value="30000">30 segundos</option>
+          <option value="60000">60 segundos</option>
+          <option value="0">Somente manual</option>
+        </select>
+      </div>
+
+      <div class="ctl" style="padding:0;background:none;border:none;box-shadow:none;">
+        <button class="btn" id="refreshBtn">Atualizar painel</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="eyebrow">Meta geral do time</div>
+        <div class="value" id="metaGeral">R$ 0,00</div>
+        <div class="sub">Origem: Q18</div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Faturamento realizado</div>
+        <div class="value" id="fatGeral">R$ 0,00</div>
+        <div class="sub">Origem: R18</div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">% da meta realizada</div>
+        <div class="value" id="pctGeral">0,0%</div>
+        <div class="sub">Origem: R20</div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Consultores monitorados</div>
+        <div class="value" id="consultoresQtd">0</div>
+        <div class="sub">Linhas úteis lidas entre 3 e 10</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Produtividade comercial</h2>
+            <p>Visualização executiva por consultor, com leitura de qualificação, apresentações, faturamento, avanço de meta e comparação entre quinzena e mês.</p>
+          </div>
+          <div class="tagrow">
+            <span class="tag">Painel de diretoria</span>
+            <span class="tag">Atualização automática</span>
+            <span class="tag">Google Sheets público</span>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="quinzena">Quinzena</button>
+          <button class="tab" data-tab="mes">Mês</button>
+          <button class="tab" data-tab="planejamento">Previsão diária</button>
+        </div>
+
+        <div class="tabview active" id="tab-quinzena">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Consultor</th>
+                  <th>% Qualificação</th>
+                  <th>% Apresentação</th>
+                  <th>Faturamento</th>
+                  <th>% Faturamento x Meta</th>
+                </tr>
+              </thead>
+              <tbody id="quinzenaBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tabview" id="tab-mes">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Consultor</th>
+                  <th>% Qualificação mês</th>
+                  <th>% Apresentações mês</th>
+                  <th>Meta estipulada</th>
+                  <th>Faturamento mês</th>
+                  <th>% da meta</th>
+                </tr>
+              </thead>
+              <tbody id="mesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tabview" id="tab-planejamento">
+          <div class="daily-tools">
+            <input id="dailySearch" placeholder="Filtrar a previsão diária..." />
+            <button class="small-btn" id="clearDailySearch">Limpar filtro</button>
+          </div>
+          <div class="table-wrap" style="max-height:560px;">
+            <table>
+              <thead id="dailyHead"></thead>
+              <tbody id="dailyBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="dailyEmpty" style="display:none;">Sem dados visíveis na aba de previsão diária para este mês.</div>
+        </div>
+      </div>
+
+      <div class="sidegrid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Ranking por meta mensal</h2>
+              <p>Ordem decrescente de % da meta realizada no mês.</p>
+            </div>
+          </div>
+          <div class="rank-list" id="rankMeta"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Ranking por faturamento</h2>
+              <p>Ordem decrescente do faturamento mensal.</p>
+            </div>
+          </div>
+          <div class="rank-list" id="rankFat"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Resumo executivo</h2>
+              <p>Indicadores auxiliares para leitura rápida da liderança.</p>
+            </div>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div>Publicação recomendada: <span class="accent">Netlify</span>, <span class="accent">Vercel</span> ou <span class="accent">GitHub Pages</span>.</div>
+      <div>Página preparada para ler abas como <span class="accent">“2026 - Produtividade ABRIL”</span> e <span class="accent">“Previsão diária - ABRIL”</span>.</div>
+    </div>
+  </div>
+
+  <script>
+    google.charts.load('current', { packages: ['table'] });
+
+    const CONFIG = {
+      months: ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'],
+      productivityRange: 'A1:U20',
+      dailyRange: 'A1:AZ500'
+    };
+
+    const state = {
+      sheetId: '1LAGpCBhILycxVw9Ql45wcNYVQO3iGuDI_HnvM2QVe9I',
+      selectedMonth: 'ABRIL',
+      availableMonths: [],
+      refreshMs: 10000,
+      refreshTimer: null,
+      countdownTimer: null,
+      nextRefreshAt: 0,
+      dailyData: { headers: [], rows: [] }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      sheetId: $('sheetId'),
+      yearInput: $('yearInput'),
+      monthSelect: $('monthSelect'),
+      refreshSelect: $('refreshSelect'),
+      refreshBtn: $('refreshBtn'),
+      statusText: $('statusText'),
+      statusDot: $('statusDot'),
+      updatedText: $('updatedText'),
+      nextText: $('nextText'),
+      sheetLinkText: $('sheetLinkText'),
+      metaGeral: $('metaGeral'),
+      fatGeral: $('fatGeral'),
+      pctGeral: $('pctGeral'),
+      consultoresQtd: $('consultoresQtd'),
+      quinzenaBody: $('quinzenaBody'),
+      mesBody: $('mesBody'),
+      rankMeta: $('rankMeta'),
+      rankFat: $('rankFat'),
+      summaryGrid: $('summaryGrid'),
+      dailyHead: $('dailyHead'),
+      dailyBody: $('dailyBody'),
+      dailySearch: $('dailySearch'),
+      clearDailySearch: $('clearDailySearch'),
+      dailyEmpty: $('dailyEmpty')
+    };
+
+    function setStatus(text, ok=true){
+      els.statusText.textContent = text;
+      els.statusDot.style.background = ok ? 'var(--green)' : 'var(--red)';
+      els.statusDot.style.boxShadow = ok ? '0 0 0 6px rgba(34,197,94,.16)' : '0 0 0 6px rgba(239,68,68,.16)';
+    }
+
+    function sheetPublicLink(){
+      return `https://docs.google.com/spreadsheets/d/${state.sheetId}/edit`;
+    }
+
+    function updateSheetLink(){
+      els.sheetLinkText.innerHTML = `<a href="${sheetPublicLink()}" target="_blank" rel="noreferrer" style="color:#f7d27b;text-decoration:none;">${state.sheetId}</a>`;
+    }
+
+    function formatBRL(value){
+      return new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(Number(value || 0));
+    }
+
+    function formatPercent(value){
+      return `${Number(value || 0).toFixed(1).replace('.', ',')}%`;
+    }
+
+    function parseNumber(value){
+      if (value === null || value === undefined || value === '') return 0;
+      if (typeof value === 'number') return value;
+      let s = String(value).trim();
+      if (!s) return 0;
+      s = s.replace(/\u00A0/g,' ').replace(/R\$/g,'').replace(/\s/g,'').replace('%','');
+      if (s.includes('.') && s.includes(',')) s = s.replace(/\./g,'').replace(',', '.');
+      else if (s.includes(',')) s = s.replace(',', '.');
+      const n = Number(s);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function parsePercent(value){
+      if (value === null || value === undefined || value === '') return 0;
+      if (typeof value === 'number') return value <= 1 ? value * 100 : value;
+      const hasPercent = String(value).includes('%');
+      const n = parseNumber(value);
+      if (!hasPercent && n <= 1) return n * 100;
+      return n;
+    }
+
+    function progressClass(value){
+      if (value >= 100) return 'green';
+      if (value >= 70) return 'yellow';
+      return 'red';
+    }
+
+    function progressCell(value, blue=false){
+      const width = Math.max(0, Math.min(Number(value || 0), 100));
+      const cls = blue ? 'blue' : progressClass(value);
+      return `<div class="progress-inline"><div class="progress"><div class="bar ${cls}" style="width:${width}%"></div></div><div class="pct">${formatPercent(value)}</div></div>`;
+    }
+
+    function productivitySheetName(month){ return `${els.yearInput.value} - Produtividade ${month}`; }
+    function dailySheetName(month){ return `Previsão diária - ${month}`; }
+
+    function gvizUrl(sheetName, range){
+      const u = new URL(`https://docs.google.com/spreadsheets/d/${state.sheetId}/gviz/tq`);
+      u.searchParams.set('sheet', sheetName);
+      u.searchParams.set('range', range);
+      u.searchParams.set('headers', '0');
+      return u.toString();
+    }
+
+    function querySheet(sheetName, range){
+      return new Promise((resolve, reject) => {
+        const query = new google.visualization.Query(gvizUrl(sheetName, range));
+        query.setQuery('select *');
+        query.send(response => {
+          if (response.isError()) {
+            reject(new Error(response.getDetailedMessage() || response.getMessage() || `Erro na aba ${sheetName}`));
+            return;
+          }
+          resolve(response.getDataTable());
+        });
+      });
+    }
+
+    function safeText(dt, row, col){
+      try{
+        const f = dt.getFormattedValue(row, col);
+        const v = dt.getValue(row, col);
+        return (f ?? v ?? '').toString().trim();
+      }catch(e){ return ''; }
+    }
+
+    function safeValue(dt, row, col){
+      try{ return dt.getValue(row, col); }catch(e){ return null; }
+    }
+
+    function buildConsultants(dt){
+      const arr = [];
+      for (let row = 2; row <= 9; row++) {
+        const name = safeText(dt, row, 0);
+        if (!name) continue;
+        arr.push({
+          name,
+          qualQuinzena: parsePercent(safeValue(dt, row, 5) ?? safeText(dt, row, 5)),
+          aprQuinzena: parsePercent(safeValue(dt, row, 6) ?? safeText(dt, row, 6)),
+          fatQuinzena: parseNumber(safeValue(dt, row, 10) ?? safeText(dt, row, 10)),
+          pctFatQuinzena: parsePercent(safeValue(dt, row, 11) ?? safeText(dt, row, 11)),
+          qualMes: parsePercent(safeValue(dt, row, 14) ?? safeText(dt, row, 14)),
+          aprMes: parsePercent(safeValue(dt, row, 17) ?? safeText(dt, row, 17)),
+          metaMes: parseNumber(safeValue(dt, row, 18) ?? safeText(dt, row, 18)),
+          fatMes: parseNumber(safeValue(dt, row, 19) ?? safeText(dt, row, 19)),
+          pctMetaMes: parsePercent(safeValue(dt, row, 20) ?? safeText(dt, row, 20))
+        });
+      }
+      return arr;
+    }
+
+    function buildPayload(dt){
+      const consultants = buildConsultants(dt);
+      return {
+        consultants,
+        metaGeral: parseNumber(safeValue(dt, 17, 16) ?? safeText(dt, 17, 16)),
+        fatGeral: parseNumber(safeValue(dt, 17, 17) ?? safeText(dt, 17, 17)),
+        pctGeral: parsePercent(safeValue(dt, 19, 17) ?? safeText(dt, 19, 17))
+      };
+    }
+
+    function renderKPIs(payload){
+      els.metaGeral.textContent = formatBRL(payload.metaGeral);
+      els.fatGeral.textContent = formatBRL(payload.fatGeral);
+      els.pctGeral.textContent = formatPercent(payload.pctGeral);
+      els.consultoresQtd.textContent = String(payload.consultants.length);
+    }
+
+    function renderQuinzena(consultants){
+      els.quinzenaBody.innerHTML = consultants.map(c => `
+        <tr>
+          <td class="name">${c.name}</td>
+          <td>${progressCell(c.qualQuinzena, true)}</td>
+          <td>${progressCell(c.aprQuinzena, true)}</td>
+          <td class="money">${formatBRL(c.fatQuinzena)}</td>
+          <td>${progressCell(c.pctFatQuinzena)}</td>
+        </tr>`).join('');
+    }
+
+    function renderMes(consultants){
+      els.mesBody.innerHTML = consultants.map(c => `
+        <tr>
+          <td class="name">${c.name}</td>
+          <td>${progressCell(c.qualMes, true)}</td>
+          <td>${progressCell(c.aprMes, true)}</td>
+          <td class="money">${formatBRL(c.metaMes)}</td>
+          <td class="money">${formatBRL(c.fatMes)}</td>
+          <td>${progressCell(c.pctMetaMes)}</td>
+        </tr>`).join('');
+    }
+
+    function renderRankings(consultants){
+      const byMeta = [...consultants].sort((a,b) => b.pctMetaMes - a.pctMetaMes).slice(0,5);
+      const byFat = [...consultants].sort((a,b) => b.fatMes - a.fatMes).slice(0,5);
+
+      els.rankMeta.innerHTML = byMeta.map((c, i) => `
+        <div class="rank-item">
+          <div class="rank-top">
+            <div class="rank-left"><div class="rank-num">${i+1}</div><div><div class="name">${c.name}</div><div class="rank-meta">% da meta no mês</div></div></div>
+            <div class="rank-value">${formatPercent(c.pctMetaMes)}</div>
+          </div>
+          ${progressCell(c.pctMetaMes)}
+        </div>`).join('');
+
+      els.rankFat.innerHTML = byFat.map((c, i) => `
+        <div class="rank-item">
+          <div class="rank-top">
+            <div class="rank-left"><div class="rank-num">${i+1}</div><div><div class="name">${c.name}</div><div class="rank-meta">faturamento do mês</div></div></div>
+            <div class="rank-value">${formatBRL(c.fatMes)}</div>
+          </div>
+          ${progressCell(c.pctMetaMes)}
+        </div>`).join('');
+    }
+
+    function summaryMini(label, value){ return `<div class="mini"><div class="l">${label}</div><div class="v">${value}</div></div>`; }
+
+    function renderSummary(payload){
+      const c = payload.consultants;
+      const n = c.length || 1;
+      const acima = c.filter(x => x.pctMetaMes >= 100).length;
+      const mediaMeta = c.reduce((s,x)=>s+x.pctMetaMes,0)/n;
+      const mediaQual = c.reduce((s,x)=>s+x.qualMes,0)/n;
+      const mediaApr = c.reduce((s,x)=>s+x.aprMes,0)/n;
+      const totalFatMes = c.reduce((s,x)=>s+x.fatMes,0);
+      els.summaryGrid.innerHTML = [
+        summaryMini('Acima de 100% da meta', String(acima)),
+        summaryMini('Média % da meta', formatPercent(mediaMeta)),
+        summaryMini('Média qualificação mês', formatPercent(mediaQual)),
+        summaryMini('Média apresentações mês', formatPercent(mediaApr)),
+        summaryMini('Faturamento somado consultores', formatBRL(totalFatMes)),
+        summaryMini('Mês selecionado', state.selectedMonth)
+      ].join('');
+    }
+
+    function dtToTrimmedMatrix(dt){
+      const rows = [];
+      for (let r = 0; r < dt.getNumberOfRows(); r++) {
+        const row = [];
+        for (let c = 0; c < dt.getNumberOfColumns(); c++) row.push(safeText(dt, r, c));
+        rows.push(row);
+      }
+      const nonEmpty = rows.filter(r => r.some(cell => String(cell || '').trim() !== ''));
+      if (!nonEmpty.length) return { headers: [], rows: [] };
+      const headers = nonEmpty[0];
+      const body = nonEmpty.slice(1).filter(r => r.some(cell => String(cell || '').trim() !== ''));
+      const usefulIdx = headers.map((h, i) => i).filter(i => String(headers[i] || '').trim() !== '' || body.some(r => String(r[i] || '').trim() !== ''));
+      return { headers: usefulIdx.map(i => String(headers[i] || `Coluna ${i+1}`)), rows: body.map(r => usefulIdx.map(i => String(r[i] || ''))) };
+    }
+
+    function renderDaily(data){ state.dailyData = data; applyDailyFilter(); }
+
+    function applyDailyFilter(){
+      const term = (els.dailySearch.value || '').trim().toLowerCase();
+      const headers = state.dailyData.headers || [];
+      const rows = (state.dailyData.rows || []).filter(r => !term || r.some(c => String(c).toLowerCase().includes(term)));
+      if (!headers.length || !rows.length){
+        els.dailyHead.innerHTML = headers.length ? `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>` : '';
+        els.dailyBody.innerHTML = '';
+        els.dailyEmpty.style.display = 'block';
+        return;
+      }
+      els.dailyEmpty.style.display = 'none';
+      els.dailyHead.innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      els.dailyBody.innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+    }
+
+    function escapeHtml(text){
+      return String(text || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+    }
+
+    async function detectMonths(){
+      const found = [];
+      for (const month of CONFIG.months){
+        try{ await querySheet(productivitySheetName(month), 'A1:A3'); found.push(month); }catch(e){}
+      }
+      state.availableMonths = found.length ? found : ['ABRIL'];
+      if (!state.availableMonths.includes(state.selectedMonth)) state.selectedMonth = state.availableMonths[0];
+      els.monthSelect.innerHTML = state.availableMonths.map(m => `<option value="${m}">${m}</option>`).join('');
+      els.monthSelect.value = state.selectedMonth;
+    }
+
+    async function loadAll(){
+      state.sheetId = els.sheetId.value.trim();
+      state.selectedMonth = els.monthSelect.value || state.selectedMonth;
+      updateSheetLink();
+      setStatus(`Sincronizando ${state.selectedMonth}...`, true);
+
+      try{
+        const productivity = await querySheet(productivitySheetName(state.selectedMonth), CONFIG.productivityRange);
+        const payload = buildPayload(productivity);
+        renderKPIs(payload); renderQuinzena(payload.consultants); renderMes(payload.consultants); renderRankings(payload.consultants); renderSummary(payload);
+        try{
+          const daily = await querySheet(dailySheetName(state.selectedMonth), CONFIG.dailyRange);
+          renderDaily(dtToTrimmedMatrix(daily));
+        }catch(e){ renderDaily({ headers: [], rows: [] }); }
+        setStatus('Painel online atualizado com sucesso', true);
+        els.updatedText.textContent = `Última atualização: ${new Date().toLocaleString('pt-BR')}`;
+      }catch(err){
+        console.error(err);
+        setStatus(`Falha ao ler a planilha: ${err.message}`, false);
+      }
+      restartAutoRefresh();
+    }
+
+    function restartAutoRefresh(){
+      clearTimeout(state.refreshTimer); clearInterval(state.countdownTimer);
+      state.refreshMs = Number(els.refreshSelect.value || 0);
+      if (!state.refreshMs){ els.nextText.textContent = 'atualização manual'; return; }
+      state.nextRefreshAt = Date.now() + state.refreshMs;
+      state.refreshTimer = setTimeout(loadAll, state.refreshMs);
+      const tick = () => {
+        const left = Math.max(0, state.nextRefreshAt - Date.now());
+        els.nextText.textContent = `${Math.ceil(left/1000)}s`;
+      };
+      tick(); state.countdownTimer = setInterval(tick, 1000);
+    }
+
+    function setupTabs(){
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tabview').forEach(v => v.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+    }
+
+    async function bootstrap(){
+      setupTabs(); updateSheetLink(); await detectMonths(); await loadAll();
+      els.refreshBtn.addEventListener('click', loadAll);
+      els.refreshSelect.addEventListener('change', restartAutoRefresh);
+      els.monthSelect.addEventListener('change', loadAll);
+      els.dailySearch.addEventListener('input', applyDailyFilter);
+      els.clearDailySearch.addEventListener('click', () => { els.dailySearch.value = ''; applyDailyFilter(); });
+      els.yearInput.addEventListener('change', async () => { await detectMonths(); await loadAll(); });
+      els.sheetId.addEventListener('change', async () => { await detectMonths(); await loadAll(); });
+      window.addEventListener('focus', () => { if (Date.now() > state.nextRefreshAt - 1200) loadAll(); });
+    }
+
+    google.charts.setOnLoadCallback(bootstrap);
+  </script>
+</body>
+</html>
